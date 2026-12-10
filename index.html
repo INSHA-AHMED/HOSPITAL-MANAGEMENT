@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REVA Care HMS | Hospital Management System</title>
+    <link rel="icon" type="image/svg+xml" href="assets/hospital-logo.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+    <div class="auth-page">
+        <section class="auth-hero">
+            <div class="auth-brand">
+                <img src="assets/hospital-logo.svg" alt="REVA Care HMS Logo">
+                <div>
+                    <h1 style="margin:0;font-size:1.25rem;">REVA Care HMS</h1>
+                    <div style="font-size:0.8rem;color:#5eead4;">Centralised Hospital Administration Suite</div>
+                </div>
+            </div>
+
+            <div class="auth-hero-body" style="margin:2.5rem 0;">
+                <h2>Centralised Management of Patients, Doctors, Appointments, Billing &amp; Medical Records</h2>
+                <p>
+                    A modern, role-secured Hospital Management System built with HTML5, CSS3, JavaScript,
+                    Chart.js, Lucide Icons, and Supabase PostgreSQL with Row Level Security.
+                </p>
+                <ul class="auth-feature-list">
+                    <li><span class="check">✓</span> Patient Profiles &amp; Centralised Medical History</li>
+                    <li><span class="check">✓</span> Double-Booking Protected Appointment Scheduling</li>
+                    <li><span class="check">✓</span> Itemized Billing, Tax Calculation &amp; Printable Invoices</li>
+                    <li><span class="check">✓</span> Role-Based Access Control (Admin, Doctor, Receptionist)</li>
+                </ul>
+            </div>
+
+            <div class="auth-academic-tag">
+                <strong>REVA University</strong> • B.Tech CSIT • Section A • Team <strong>CSIT A6</strong><br>
+                Student: <strong>Insha Ahmed</strong> (SRN: <code>R25EJ043</code>)
+            </div>
+        </section>
+
+        <section class="auth-panel">
+            <div class="auth-card" style="max-width:480px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+                    <span class="badge badge-info">Web Application Development Project</span>
+                    <span id="landing-mode-badge" class="badge badge-success">Checking Backend...</span>
+                </div>
+
+                <h2 style="font-size:1.5rem;color:var(--navy-900);margin-bottom:0.4rem;">Hospital Staff Portal</h2>
+                <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:1.5rem;">
+                    Sign in with your Supabase staff credentials or launch Instant Demo Mode to explore all modules with fictional sample data.
+                </p>
+
+                <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:1.5rem;">
+                    <a href="login.html" class="btn btn-primary" style="width:100%;padding:0.8rem;">
+                        <i data-lucide="log-in" style="width:18px;height:18px;"></i>
+                        Staff Login / Supabase Portal
+                    </a>
+                    <button type="button" id="quick-demo-btn" class="btn btn-secondary" style="width:100%;padding:0.8rem;">
+                        <i data-lucide="play-circle" style="width:18px;height:18px;color:var(--teal-600);"></i>
+                        Launch Instant Demo (Admin View)
+                    </button>
+                </div>
+
+                <div style="background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:12px;padding:1rem;">
+                    <div style="font-size:0.78rem;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:8px;">
+                        Included Modules
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:0.84rem;color:var(--navy-900);font-weight:500;">
+                        <div>• Live Analytics Dashboard</div>
+                        <div>• Patient Directory</div>
+                        <div>• Doctor Availability</div>
+                        <div>• Appointment Slots</div>
+                        <div>• Billing &amp; Invoices</div>
+                        <div>• Clinical Records</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script src="js/demo-data.js"></script>
+    <script src="js/supabase.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async function () {
+            if (window.lucide) window.lucide.createIcons();
+
+            const badge = document.getElementById('landing-mode-badge');
+            if (window.HMS.isSupabaseConfigured()) {
+                badge.textContent = 'Supabase Configured';
+                badge.className = 'badge badge-success';
+            } else {
+                badge.textContent = 'Demo Mode Only';
+                badge.className = 'badge badge-warning';
+            }
+
+            const existing = await window.HMS.auth.initSession();
+            if (existing) {
+                const btn = document.getElementById('quick-demo-btn');
+                btn.innerHTML = '<i data-lucide="arrow-right" style="width:18px;height:18px;"></i> Continue to Dashboard (' + existing.full_name + ')';
+                if (window.lucide) window.lucide.createIcons();
+                btn.addEventListener('click', function () {
+                    window.location.href = 'dashboard.html';
+                });
+                return;
+            }
+
+            document.getElementById('quick-demo-btn').addEventListener('click', function () {
+                window.HMS.auth.loginAsDemo('admin');
+                window.location.href = 'dashboard.html';
+            });
+        });
+    </script>
+</body>
+</html>

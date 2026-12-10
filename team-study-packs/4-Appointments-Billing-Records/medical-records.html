@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Records | REVA Care HMS</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/hospital-logo.svg">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+    <div class="app-shell">
+        <aside id="app-sidebar" class="sidebar"></aside>
+        <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+        <div class="main-wrapper">
+            <div id="demo-banner-slot"></div>
+            <header id="app-topbar" class="topbar"></header>
+
+            <main id="main-content" class="main-content">
+                <div class="page-toolbar">
+                    <div class="search-filter-group">
+                        <div class="search-input-wrap">
+                            <i data-lucide="search"></i>
+                            <input type="text" id="record-search" class="form-control" placeholder="Search REC-ID, diagnosis, prescription or patient...">
+                        </div>
+                        <select id="record-patient-filter" class="form-control filter-select">
+                            <option value="">All Patients</option>
+                        </select>
+                        <input type="date" id="record-date-filter" class="form-control" style="width:auto;" title="Filter by Visit Date">
+                        <button type="button" id="clear-rec-date-btn" class="btn btn-secondary btn-sm">All Dates</button>
+                    </div>
+                    <button type="button" id="add-record-btn" class="btn btn-primary">
+                        <i data-lucide="file-plus" style="width:17px;height:17px;"></i>
+                        Add Medical Record
+                    </button>
+                </div>
+
+                <div id="records-list-wrap"></div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add / Edit Medical Record Modal -->
+    <div id="record-modal" class="modal-backdrop">
+        <div class="modal-dialog modal-lg" role="dialog" aria-modal="true">
+            <div class="modal-header">
+                <h3 class="modal-title" id="record-modal-title">Add Clinical Medical Record</h3>
+                <button type="button" class="modal-close" data-close-modal="record-modal" aria-label="Close">
+                    <i data-lucide="x" style="width:18px;height:18px;"></i>
+                </button>
+            </div>
+            <form id="record-form">
+                <div class="modal-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="rec-patient">Patient <span class="required">*</span></label>
+                            <select id="rec-patient" class="form-control" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="rec-doctor">Attending Doctor <span class="required">*</span></label>
+                            <select id="rec-doctor" class="form-control" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="rec-visit-date">Visit Date <span class="required">*</span></label>
+                            <input type="date" id="rec-visit-date" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="rec-follow-up">Follow-up Date (Optional)</label>
+                            <input type="date" id="rec-follow-up" class="form-control">
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label" for="rec-vitals">Recorded Vitals</label>
+                            <input type="text" id="rec-vitals" class="form-control" placeholder="e.g., BP: 120/80 mmHg | Temp: 98.6°F | SpO2: 99%">
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label" for="rec-diagnosis">Clinical Diagnosis <span class="required">*</span></label>
+                            <input type="text" id="rec-diagnosis" class="form-control" placeholder="e.g., Acute Viral Nasopharyngitis" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label" for="rec-prescription">Prescription <span class="required">*</span></label>
+                            <textarea id="rec-prescription" class="form-control" placeholder="Medication name, dosage, frequency and duration..." required></textarea>
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label" for="rec-observations">Doctor Observations &amp; Advice <span class="required">*</span></label>
+                            <textarea id="rec-observations" class="form-control" placeholder="Examination findings, test recommendations and patient advice..." required></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close-modal="record-modal">Cancel</button>
+                    <button type="submit" id="record-submit-btn" class="btn btn-primary">Save Medical Record</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/demo-data.js"></script>
+    <script src="../js/supabase.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/medical-records.js"></script>
+</body>
+</html>

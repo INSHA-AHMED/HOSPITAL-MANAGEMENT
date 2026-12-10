@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Login | REVA Care HMS</title>
+    <link rel="icon" type="image/svg+xml" href="assets/hospital-logo.svg">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+    <div class="auth-page">
+        <section class="auth-hero">
+            <div class="auth-brand">
+                <a href="index.html" style="display:flex;align-items:center;gap:14px;">
+                    <img src="assets/hospital-logo.svg" alt="REVA Care HMS Logo">
+                    <div>
+                        <h1 style="margin:0;font-size:1.25rem;">REVA Care HMS</h1>
+                        <div style="font-size:0.8rem;color:#5eead4;">Hospital Management System</div>
+                    </div>
+                </a>
+            </div>
+
+            <div class="auth-hero-body" style="margin:2.5rem 0;">
+                <h2>Secure Role-Based Hospital Administration</h2>
+                <p>
+                    Authenticated via Supabase Auth and protected at the database layer using
+                    PostgreSQL Row Level Security (RLS) policies for Admin, Doctor, and Receptionist roles.
+                </p>
+                <ul class="auth-feature-list">
+                    <li><span class="check">1</span> <strong>Admin:</strong> Full control of doctors, patients, appointments, billing &amp; records</li>
+                    <li><span class="check">2</span> <strong>Doctor:</strong> Assigned appointments &amp; clinical medical records</li>
+                    <li><span class="check">3</span> <strong>Receptionist:</strong> Patient registration, scheduling &amp; billing</li>
+                </ul>
+            </div>
+
+            <div class="auth-academic-tag">
+                REVA University • B.Tech CSIT • Section A • Team CSIT A6 • Insha Ahmed (R25EJ043)
+            </div>
+        </section>
+
+        <section class="auth-panel">
+            <div class="auth-card">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;">
+                    <h2 style="margin:0;font-size:1.35rem;color:var(--navy-900);">Staff Sign In</h2>
+                    <span id="auth-config-badge" class="badge badge-info">Supabase</span>
+                </div>
+
+                <div id="auth-feedback" class="alert-banner alert-info" style="display:none;"></div>
+
+                <!-- Toggle Tabs: Login vs Register Staff -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg-subtle);padding:4px;border-radius:10px;border:1px solid var(--border-color);margin-bottom:1.1rem;">
+                    <button type="button" id="tab-login-btn" class="btn btn-primary btn-sm">Sign In</button>
+                    <button type="button" id="tab-signup-btn" class="btn btn-ghost btn-sm">Create Staff Account</button>
+                </div>
+
+                <!-- Live Supabase Login Form -->
+                <form id="login-form" style="display:flex;flex-direction:column;gap:0.9rem;">
+                    <div class="form-group">
+                        <label class="form-label" for="login-email">Email Address <span class="required">*</span></label>
+                        <input type="email" id="login-email" class="form-control" placeholder="admin@revacare.edu" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="login-password">Password <span class="required">*</span></label>
+                        <input type="password" id="login-password" class="form-control" placeholder="Enter your password" required>
+                    </div>
+                    <button type="submit" id="login-submit-btn" class="btn btn-primary" style="width:100%;margin-top:4px;">
+                        <i data-lucide="shield-check" style="width:17px;height:17px;"></i>
+                        Sign In to Supabase
+                    </button>
+                </form>
+
+                <!-- Live Supabase Staff Registration Form -->
+                <form id="signup-form" style="display:none;flex-direction:column;gap:0.85rem;">
+                    <div class="form-group">
+                        <label class="form-label" for="signup-name">Full Name <span class="required">*</span></label>
+                        <input type="text" id="signup-name" class="form-control" placeholder="e.g., Insha Ahmed" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="signup-email">Email Address <span class="required">*</span></label>
+                        <input type="email" id="signup-email" class="form-control" placeholder="staff@revacare.edu" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="signup-role">Staff Role <span class="required">*</span></label>
+                        <select id="signup-role" class="form-control">
+                            <option value="admin">Admin (Full Access)</option>
+                            <option value="doctor">Doctor (Clinical &amp; Appointments)</option>
+                            <option value="receptionist">Receptionist (Front Desk &amp; Billing)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="signup-password">Password (min 6 chars) <span class="required">*</span></label>
+                        <input type="password" id="signup-password" class="form-control" minlength="6" placeholder="Create password" required>
+                    </div>
+                    <button type="submit" id="signup-submit-btn" class="btn btn-teal" style="width:100%;margin-top:4px;">
+                        <i data-lucide="user-plus" style="width:17px;height:17px;"></i>
+                        Create Supabase Staff Account
+                    </button>
+                </form>
+
+                <div class="divider-text">OR INSTANT DEMO MODE (LOCAL)</div>
+
+                <p style="font-size:0.78rem;color:var(--text-muted);margin:0 0 0.5rem;">
+                    Test all modules offline using fictional sample records stored in browser <code>localStorage</code>:
+                </p>
+
+                <div class="demo-role-grid">
+                    <button type="button" class="demo-role-btn" data-demo-role="admin">
+                        <i data-lucide="shield" style="width:18px;height:18px;color:var(--navy-900);"></i>
+                        <span>Admin</span>
+                    </button>
+                    <button type="button" class="demo-role-btn" data-demo-role="doctor">
+                        <i data-lucide="stethoscope" style="width:18px;height:18px;color:var(--teal-600);"></i>
+                        <span>Doctor</span>
+                    </button>
+                    <button type="button" class="demo-role-btn" data-demo-role="receptionist">
+                        <i data-lucide="clipboard-list" style="width:18px;height:18px;color:var(--green-600);"></i>
+                        <span>Receptionist</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script src="js/demo-data.js"></script>
+    <script src="js/supabase.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (window.lucide) window.lucide.createIcons();
+
+            const badge = document.getElementById('auth-config-badge');
+            const feedback = document.getElementById('auth-feedback');
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+            const tabLogin = document.getElementById('tab-login-btn');
+            const tabSignup = document.getElementById('tab-signup-btn');
+
+            function showFeedback(message, type) {
+                feedback.style.display = 'flex';
+                feedback.className = 'alert-banner ' + (type === 'error' ? 'alert-error' : type === 'warning' ? 'alert-warning' : 'alert-info');
+                feedback.textContent = message;
+            }
+
+            if (window.HMS.isSupabaseConfigured()) {
+                badge.textContent = 'Supabase Connected';
+                badge.className = 'badge badge-success';
+            } else {
+                badge.textContent = 'Demo Mode Only';
+                badge.className = 'badge badge-warning';
+                showFeedback('Supabase URL/Key not set in js/config.js. Please use Instant Demo Mode below.', 'warning');
+            }
+
+            tabLogin.addEventListener('click', function () {
+                loginForm.style.display = 'flex';
+                signupForm.style.display = 'none';
+                tabLogin.className = 'btn btn-primary btn-sm';
+                tabSignup.className = 'btn btn-ghost btn-sm';
+                feedback.style.display = 'none';
+            });
+
+            tabSignup.addEventListener('click', function () {
+                loginForm.style.display = 'none';
+                signupForm.style.display = 'flex';
+                tabSignup.className = 'btn btn-primary btn-sm';
+                tabLogin.className = 'btn btn-ghost btn-sm';
+                feedback.style.display = 'none';
+            });
+
+            loginForm.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const btn = document.getElementById('login-submit-btn');
+                const email = document.getElementById('login-email').value;
+                const password = document.getElementById('login-password').value;
+
+                btn.disabled = true;
+                feedback.style.display = 'none';
+                try {
+                    await window.HMS.auth.loginWithEmail(email, password);
+                    window.location.href = 'dashboard.html';
+                } catch (err) {
+                    showFeedback(err.message, 'error');
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+
+            signupForm.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const btn = document.getElementById('signup-submit-btn');
+                const full_name = document.getElementById('signup-name').value;
+                const email = document.getElementById('signup-email').value;
+                const role = document.getElementById('signup-role').value;
+                const password = document.getElementById('signup-password').value;
+
+                btn.disabled = true;
+                feedback.style.display = 'none';
+                try {
+                    const res = await window.HMS.auth.signUpStaff({ full_name, email, password, role });
+                    if (res.sessionCreated) {
+                        window.location.href = 'dashboard.html';
+                    } else {
+                        showFeedback('Account created! Check your email to confirm (or disable email confirmation in Supabase Auth settings) then sign in.', 'info');
+                    }
+                } catch (err) {
+                    showFeedback(err.message, 'error');
+                } finally {
+                    btn.disabled = false;
+                }
+            });
+
+            document.querySelectorAll('[data-demo-role]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const role = btn.getAttribute('data-demo-role');
+                    window.HMS.auth.loginAsDemo(role);
+                    window.location.href = 'dashboard.html';
+                });
+            });
+        });
+    </script>
+</body>
+</html>

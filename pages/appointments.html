@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointments | REVA Care HMS</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/hospital-logo.svg">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+    <div class="app-shell">
+        <aside id="app-sidebar" class="sidebar"></aside>
+        <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+        <div class="main-wrapper">
+            <div id="demo-banner-slot"></div>
+            <header id="app-topbar" class="topbar"></header>
+
+            <main id="main-content" class="main-content">
+                <div class="page-toolbar">
+                    <div class="search-filter-group">
+                        <div class="search-input-wrap">
+                            <i data-lucide="search"></i>
+                            <input type="text" id="appointment-search" class="form-control" placeholder="Search APT-ID, patient, doctor or reason...">
+                        </div>
+                        <select id="appointment-status-filter" class="form-control filter-select">
+                            <option value="">All Statuses</option>
+                            <option value="Scheduled">Scheduled</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                        </select>
+                        <input type="date" id="appointment-date-filter" class="form-control" style="width:auto;" title="Filter by Date">
+                        <button type="button" id="clear-apt-date-btn" class="btn btn-secondary btn-sm">All Dates</button>
+                    </div>
+                    <button type="button" id="book-appointment-btn" class="btn btn-primary">
+                        <i data-lucide="calendar-plus" style="width:17px;height:17px;"></i>
+                        Book Appointment
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div id="appointments-table-wrap"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Book / Reschedule Appointment Modal -->
+    <div id="appointment-modal" class="modal-backdrop">
+        <div class="modal-dialog" role="dialog" aria-modal="true">
+            <div class="modal-header">
+                <h3 class="modal-title" id="appointment-modal-title">Book New Appointment</h3>
+                <button type="button" class="modal-close" data-close-modal="appointment-modal" aria-label="Close">
+                    <i data-lucide="x" style="width:18px;height:18px;"></i>
+                </button>
+            </div>
+            <form id="appointment-form">
+                <div class="modal-body">
+                    <div id="apt-conflict-warning" class="alert-banner alert-error" style="display:none;"></div>
+
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label class="form-label" for="apt-patient">Select Patient <span class="required">*</span></label>
+                            <select id="apt-patient" class="form-control" required></select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label" for="apt-doctor">Select Doctor <span class="required">*</span></label>
+                            <select id="apt-doctor" class="form-control" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="apt-date">Appointment Date <span class="required">*</span></label>
+                            <input type="date" id="apt-date" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="apt-time">Time Slot <span class="required">*</span></label>
+                            <input type="time" id="apt-time" class="form-control" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label" for="apt-status">Appointment Status</label>
+                            <select id="apt-status" class="form-control">
+                                <option value="Scheduled">Scheduled</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Completed">Completed</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label" for="apt-reason">Reason for Visit <span class="required">*</span></label>
+                            <input type="text" id="apt-reason" class="form-control" placeholder="e.g., Routine cardiac checkup" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label class="form-label" for="apt-notes">Notes (Optional)</label>
+                            <textarea id="apt-notes" class="form-control" placeholder="Any special instructions or pre-visit notes..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close-modal="appointment-modal">Cancel</button>
+                    <button type="submit" id="appointment-submit-btn" class="btn btn-primary">Confirm Booking</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/demo-data.js"></script>
+    <script src="../js/supabase.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/appointments.js"></script>
+</body>
+</html>

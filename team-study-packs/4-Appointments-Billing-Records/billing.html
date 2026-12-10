@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Billing &amp; Invoices | REVA Care HMS</title>
+    <link rel="icon" type="image/svg+xml" href="../assets/hospital-logo.svg">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+    <div class="app-shell">
+        <aside id="app-sidebar" class="sidebar"></aside>
+        <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+        <div class="main-wrapper">
+            <div id="demo-banner-slot"></div>
+            <header id="app-topbar" class="topbar"></header>
+
+            <main id="main-content" class="main-content">
+                <div class="alert-banner alert-info no-print">
+                    <i data-lucide="info" style="width:17px;height:17px;flex-shrink:0;"></i>
+                    <span><strong>Academic Demo Notice:</strong> Billing &amp; payment statuses use simulated counter/UPI/card updates for demonstration (no live payment gateway).</span>
+                </div>
+
+                <section id="billing-summary-strip" class="kpi-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));"></section>
+
+                <div class="page-toolbar">
+                    <div class="search-filter-group">
+                        <div class="search-input-wrap">
+                            <i data-lucide="search"></i>
+                            <input type="text" id="billing-search" class="form-control" placeholder="Search INV-ID, patient name or PAT-ID...">
+                        </div>
+                        <select id="billing-status-filter" class="form-control filter-select">
+                            <option value="">All Payment Statuses</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Partially Paid">Partially Paid</option>
+                            <option value="Unpaid">Unpaid</option>
+                        </select>
+                    </div>
+                    <button type="button" id="new-bill-btn" class="btn btn-primary">
+                        <i data-lucide="file-plus-2" style="width:17px;height:17px;"></i>
+                        Generate New Bill
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div id="billing-table-wrap"></div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Generate New Bill Modal -->
+    <div id="bill-modal" class="modal-backdrop">
+        <div class="modal-dialog modal-lg" role="dialog" aria-modal="true">
+            <div class="modal-header">
+                <h3 class="modal-title">Generate Patient Invoice</h3>
+                <button type="button" class="modal-close" data-close-modal="bill-modal" aria-label="Close">
+                    <i data-lucide="x" style="width:18px;height:18px;"></i>
+                </button>
+            </div>
+            <form id="bill-form">
+                <div class="modal-body">
+                    <div class="form-grid" style="margin-bottom:1.1rem;">
+                        <div class="form-group">
+                            <label class="form-label" for="bill-patient">Select Patient <span class="required">*</span></label>
+                            <select id="bill-patient" class="form-control" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="bill-appointment">Link Appointment (Auto-fills Fee)</label>
+                            <select id="bill-appointment" class="form-control"></select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="bill-date">Bill Date</label>
+                            <input type="date" id="bill-date" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="bill-payment-mode">Simulated Payment Mode</label>
+                            <select id="bill-payment-mode" class="form-control">
+                                <option value="Simulated - Counter">Simulated - Counter</option>
+                                <option value="Simulated - UPI">Simulated - UPI</option>
+                                <option value="Simulated - Card">Simulated - Card</option>
+                                <option value="Simulated - Insurance">Simulated - Insurance</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:0.65rem;">
+                        <label class="form-label" style="margin:0;">Service &amp; Consultation Line Items</label>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <select id="bill-preset-select" class="form-control" style="padding:0.35rem 0.65rem;font-size:0.8rem;width:auto;"></select>
+                            <button type="button" id="add-bill-item-btn" class="btn btn-secondary btn-sm">
+                                <i data-lucide="plus" style="width:14px;height:14px;"></i> Add Row
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="bill-items-container" class="bill-items-list"></div>
+
+                    <div class="form-grid" style="margin-top:1rem;">
+                        <div style="display:flex;flex-direction:column;gap:0.75rem;">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label" for="bill-tax-percent">Tax (%)</label>
+                                    <input type="number" id="bill-tax-percent" class="form-control" min="0" step="0.5" value="5">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label" for="bill-discount">Discount (₹)</label>
+                                    <input type="number" id="bill-discount" class="form-control" min="0" step="10" value="0">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="bill-paid-amount">Initial Simulated Payment (₹)</label>
+                                <input type="number" id="bill-paid-amount" class="form-control" min="0" step="10" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="bill-notes">Billing Notes</label>
+                                <input type="text" id="bill-notes" class="form-control" placeholder="e.g., Outpatient consultation &amp; lab tests">
+                            </div>
+                        </div>
+
+                        <div class="bill-summary-box">
+                            <div class="bill-summary-row"><span>Subtotal</span><strong id="calc-subtotal">₹0.00</strong></div>
+                            <div class="bill-summary-row"><span>Tax Amount</span><span id="calc-tax">₹0.00</span></div>
+                            <div class="bill-summary-row"><span>Discount</span><span id="calc-discount">- ₹0.00</span></div>
+                            <div class="bill-summary-row total"><span>Net Total</span><span id="calc-total">₹0.00</span></div>
+                            <div class="bill-summary-row"><span>Balance Due</span><strong id="calc-balance">₹0.00</strong></div>
+                            <div class="bill-summary-row" style="align-items:center;margin-top:4px;">
+                                <span>Auto Status (Simulated)</span>
+                                <span id="calc-status-preview"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close-modal="bill-modal">Cancel</button>
+                    <button type="submit" id="bill-submit-btn" class="btn btn-primary">Generate Invoice</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Simulated Payment Update Modal -->
+    <div id="payment-modal" class="modal-backdrop">
+        <div class="modal-dialog modal-sm" role="dialog" aria-modal="true">
+            <div class="modal-header">
+                <h3 class="modal-title">Simulated Payment Update</h3>
+                <button type="button" class="modal-close" data-close-modal="payment-modal" aria-label="Close">
+                    <i data-lucide="x" style="width:18px;height:18px;"></i>
+                </button>
+            </div>
+            <form id="payment-update-form">
+                <div class="modal-body" style="display:flex;flex-direction:column;gap:0.9rem;">
+                    <div id="pay-modal-invoice-label" style="font-weight:600;font-size:0.86rem;color:var(--navy-900);"></div>
+                    <div class="form-group">
+                        <label class="form-label" for="pay-status-select">Payment Status</label>
+                        <select id="pay-status-select" class="form-control">
+                            <option value="Paid">Paid (Full Settlement)</option>
+                            <option value="Partially Paid">Partially Paid</option>
+                            <option value="Unpaid">Unpaid</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="pay-amount-input">Paid Amount (₹)</label>
+                        <input type="number" id="pay-amount-input" class="form-control" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="pay-mode-select">Simulated Method</label>
+                        <select id="pay-mode-select" class="form-control">
+                            <option value="Simulated - Counter">Simulated - Counter</option>
+                            <option value="Simulated - UPI">Simulated - UPI</option>
+                            <option value="Simulated - Card">Simulated - Card</option>
+                            <option value="Simulated - Insurance">Simulated - Insurance</option>
+                        </select>
+                    </div>
+                    <div class="form-hint">Simulated update for academic evaluation only.</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close-modal="payment-modal">Cancel</button>
+                    <button type="submit" class="btn btn-teal">Save Payment Status</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Printable Invoice Modal -->
+    <div id="invoice-modal" class="modal-backdrop">
+        <div class="modal-dialog modal-lg" role="dialog" aria-modal="true">
+            <div class="modal-header">
+                <h3 class="modal-title">Patient Invoice Preview</h3>
+                <button type="button" class="modal-close" data-close-modal="invoice-modal" aria-label="Close">
+                    <i data-lucide="x" style="width:18px;height:18px;"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="invoice-print-area"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-close-modal="invoice-modal">Close</button>
+                <button type="button" id="print-invoice-btn" class="btn btn-primary">
+                    <i data-lucide="printer" style="width:16px;height:16px;"></i>
+                    Print Invoice
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/config.js"></script>
+    <script src="../js/demo-data.js"></script>
+    <script src="../js/supabase.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/billing.js"></script>
+</body>
+</html>
